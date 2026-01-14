@@ -10,5 +10,8 @@
   },
   "devDependencies": {
     "@types/bun": "latest"
+  },
+  "patchedDependencies": {
+    "@hono/zod-openapi@1.2.0": "patches/@hono%2Fzod-openapi@1.2.0.patch"
   }
 }

@@ -1,0 +1,82 @@
+diff --git a/dist/index.js b/dist/index.js
+index f80a67539f2ce9f4c45e74875a509c5c79a39dcc..47e298dbbad522520f8730fe324eaac0e50e4ae5 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -143,29 +143,54 @@ var OpenAPIHono = class OpenAPIHono extends Hono {
+ 		return this._basePath ? addBasePathToDocument(document, this._basePath) : document;
+ 	};
+ 	doc = (path, configureObject, configureGenerator) => {
+-		return this.get(path, (c) => {
+-			const objectConfig = typeof configureObject === "function" ? configureObject(c) : configureObject;
+-			const generatorConfig = typeof configureGenerator === "function" ? configureGenerator(c) : configureGenerator;
+-			try {
+-				const document = this.getOpenAPIDocument(objectConfig, generatorConfig);
+-				return c.json(document);
+-			} catch (e) {
+-				return c.json(e, 500);
+-			}
+-		});
+-	};
+-	doc31 = (path, configureObject, configureGenerator) => {
+-		return this.get(path, (c) => {
+-			const objectConfig = typeof configureObject === "function" ? configureObject(c) : configureObject;
+-			const generatorConfig = typeof configureGenerator === "function" ? configureGenerator(c) : configureGenerator;
+-			try {
+-				const document = this.getOpenAPI31Document(objectConfig, generatorConfig);
+-				return c.json(document);
+-			} catch (e) {
+-				return c.json(e, 500);
+-			}
+-		});
+-	};
++      // Cache for static configurations only
++      const isStatic = typeof configureObject !== "function" && typeof configureGenerator !== "function";
++      let cachedDocument = null;
++
++      return this.get(path, (c) => {
++          // Return cached document if available and config is static
++          if (isStatic && cachedDocument !== null) {
++              return c.json(cachedDocument);
++          }
++
++          const objectConfig = typeof configureObject === "function" ? configureObject(c) : configureObject;
++          const generatorConfig = typeof configureGenerator === "function" ? configureGenerator(c) : configureGenerator;
++
++          try {
++              const document = this.getOpenAPIDocument(objectConfig, generatorConfig);
++              if (isStatic) {
++                  cachedDocument = document;
++              }
++              return c.json(document);
++          } catch (e) {
++              return c.json(e, 500);
++          }
++      });
++  };
++
++  doc31 = (path, configureObject, configureGenerator) => {
++      const isStatic = typeof configureObject !== "function" && typeof configureGenerator !== "function";
++      let cachedDocument = null;
++
++      return this.get(path, (c) => {
++          if (isStatic && cachedDocument !== null) {
++              return c.json(cachedDocument);
++          }
++
++          const objectConfig = typeof configureObject === "function" ? configureObject(c) : configureObject;
++          const generatorConfig = typeof configureGenerator === "function" ? configureGenerator(c) : configureGenerator;
++
++          try {
++              const document = this.getOpenAPI31Document(objectConfig, generatorConfig);
++              if (isStatic) {
++                  cachedDocument = document;
++              }
++              return c.json(document);
++          } catch (e) {
++              return c.json(e, 500);
++          }
++      });
++  };
+ 	route(path, app) {
+ 		const pathForOpenAPI = path.replaceAll(/:([^\/]+)/g, "{$1}");
+ 		super.route(path, app);

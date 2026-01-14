@@ -14,6 +14,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "@hono/zod-openapi@1.2.0": "patches/@hono%2Fzod-openapi@1.2.0.patch",
+  },
   "packages": {
     "@asteasolutions/zod-to-openapi": ["@asteasolutions/zod-to-openapi@8.4.0", "", { "dependencies": { "openapi3-ts": "^4.1.2" }, "peerDependencies": { "zod": "^4.0.0" } }, "sha512-Ckp971tmTw4pnv+o7iK85ldBHBKk6gxMaoNyLn3c2Th/fKoTG8G3jdYuOanpdGqwlDB0z01FOjry2d32lfTqrA=="],
 
